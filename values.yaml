@@ -215,6 +215,27 @@ ingress:
   #    hosts:
   #      - bambuddy.local
 
+httproute:
+  # -- Enabled a HTTPRoute for the web UI
+  enabled: false
+  # -- Parent gateway references
+  parentRefs: []
+  #  - name: gateway
+  #    namespace: gateway-ns
+  annotations: {}
+  # -- Hostnames to recognize in the request header
+  hostnames:
+    - bambuddy.local
+  # -- Request match
+  matches: 
+    - path:
+        type: PathPrefix
+        value: /
+  # -- Define filters for matching request
+  filters: []
+  # -- Add additional rules to the httproute
+  additionalRules: []
+
 # -----------------------------------------------------------------------------
 # Workload / pod settings
 # -----------------------------------------------------------------------------
