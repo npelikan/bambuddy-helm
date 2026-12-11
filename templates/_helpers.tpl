@@ -140,3 +140,42 @@ populate the managed Secret. Validation of required fields happens here.
 {{- end -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Helper template to get the current schema being referenced by the httpRoute
+*/}}
+{{- define "bambuddy.httpRouteScheme" -}}
+{{- $scheme := "" -}}
+{{- with .Values.httpRoute.scheme }}{{ $scheme = . }}{{ end -}}
+{{- if not $scheme -}}
+{{- $scheme = "http" -}}
+{{- range .Values.httpRoute.parentRefs -}}
+{{- $ref := . -}}
+{{- $ns := $ref.namespace | default $.Release.Namespace -}}
+{{- $gw := lookup "gateway.networking.k8s.io/v1" "Gateway" $ns $ref.name -}}
+{{- range (dig "spec" "listeners" list $gw) -}}
+{{- if or (not $ref.sectionName) (eq .name $ref.sectionName) -}}
+{{- if eq .protocol "HTTPS" -}}
+{{- $scheme = "https" -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- $scheme -}}
+{{- end -}}
+
+{{- define "bambuddy.httpRoutePaths" -}}
+{{- $paths := list -}}
+{{- range .Values.httpRoute.matches -}}
+{{- if (hasKey . "path") -}}
+{{- $ref := .path -}}
+{{- $type := $ref.type -}}
+{{- $value := $ref.value -}}
+{{- if or (not $type) (eq $type "PathPrefix") -}}
+{{- $paths = append $paths $value -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- uniq $paths | toJson -}}
+{{- end -}}

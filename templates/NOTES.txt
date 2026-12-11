@@ -14,6 +14,16 @@ Database:  {{ .Values.database.type }}{{ if eq .Values.database.type "postgresql
      http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}{{ .path }}
    {{- end }}
 {{- end }}
+{{- else if .Values.httpRoute.enabled }}
+{{- $scheme := include "bambuddy.httpRouteScheme" . }}
+{{ $paths := include "bambuddy.httpRoutePaths" . | fromJsonArray }}
+   From your configured HTTPRoute host{{ if gt (len .Values.httpRoute.hostnames) 1 }}s{{ end }}:
+{{- range .Values.httpRoute.hostnames }}
+{{- $hostname := .}}
+{{- range $paths }}
+   - {{ $scheme }}://{{ $hostname }}{{ . }}
+{{- end }}
+{{- end }}
 {{- else if eq .Values.service.type "NodePort" }}
    export NODE_PORT=$(kubectl get -n {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" svc {{ include "bambuddy.fullname" . }})
    export NODE_IP=$(kubectl get nodes -n {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
