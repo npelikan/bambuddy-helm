@@ -215,7 +215,7 @@ ingress:
   #    hosts:
   #      - bambuddy.local
 
-httproute:
+httpRoute:
   # -- Enabled a HTTPRoute for the web UI
   enabled: false
   # -- Parent gateway references
@@ -233,7 +233,7 @@ httproute:
         value: /
   # -- Define filters for matching request
   filters: []
-  # -- Add additional rules to the httproute
+  # -- Add additional rules to the httpRoute
   additionalRules: []
 
 # -----------------------------------------------------------------------------
