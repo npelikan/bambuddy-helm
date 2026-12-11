@@ -164,3 +164,18 @@ Helper template to get the current schema being referenced by the httpRoute
 {{- end -}}
 {{- $scheme -}}
 {{- end -}}
+
+{{- define "bambuddy.httpRoutePaths" -}}
+{{- $paths := list -}}
+{{- range .Values.httpRoute.matches -}}
+{{- if (hasKey . "path") -}}
+{{- $ref := .path -}}
+{{- $type := $ref.type -}}
+{{- $value := $ref.value -}}
+{{- if or (not $type) (eq $type "PathPrefix") -}}
+{{- $paths = append $paths $value -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- uniq $paths | toJson -}}
+{{- end -}}
