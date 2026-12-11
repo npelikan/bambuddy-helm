@@ -216,7 +216,7 @@ ingress:
   #      - bambuddy.local
 
 httpRoute:
-  # -- Enabled a HTTPRoute for the web UI
+  # -- Enable a httpRoute for the web UI
   enabled: false
   # -- Parent gateway references
   parentRefs: []
